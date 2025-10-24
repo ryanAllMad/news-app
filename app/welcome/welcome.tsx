@@ -1,46 +1,26 @@
+import { useEffect, useState } from "react";
 import logoDark from "./logo-dark.svg";
 import logoLight from "./logo-light.svg";
+import { FeaturedNews } from "~/components/FeaturedNews";
+// @ts-expect-error
+import { getData } from '../stuff/getData.js'
+import type { Article } from "~/stuff/getData";
 
 export function Welcome() {
+  const [initialData, setInitialData] = useState({status: 'notset', totalResults: 0, articles: []})
+  useEffect(() => {
+    const fetchData = async () => {
+      const newData = await getData()
+      console.log(newData)
+      setInitialData(newData)
+    }
+    fetchData()
+  }, [])
   return (
-    <main className="flex items-center justify-center pt-16 pb-4">
-      <div className="flex-1 flex flex-col items-center gap-16 min-h-0">
-        <header className="flex flex-col items-center gap-9">
-          <div className="w-[500px] max-w-[100vw] p-4">
-            <img
-              src={logoLight}
-              alt="React Router"
-              className="block w-full dark:hidden"
-            />
-            <img
-              src={logoDark}
-              alt="React Router"
-              className="hidden w-full dark:block"
-            />
-          </div>
-        </header>
-        <div className="max-w-[300px] w-full space-y-6 px-4">
-          <nav className="rounded-3xl border border-gray-200 p-6 dark:border-gray-700 space-y-4">
-            <p className="leading-6 text-gray-700 dark:text-gray-200 text-center">
-              What&apos;s next?
-            </p>
-            <ul>
-              {resources.map(({ href, text, icon }) => (
-                <li key={href}>
-                  <a
-                    className="group flex items-center gap-3 self-stretch p-3 leading-normal text-blue-700 hover:underline dark:text-blue-500"
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {icon}
-                    {text}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+    <main className="">
+      <h1>Top Articles: US</h1>
+      <div className="articles">
+      {initialData && initialData.articles.length > 0 && initialData.articles.map((article: Article) => <FeaturedNews key={article.publishedAt} title={article.title} sourceImageUrl={article.urlToImage} excerpt={article.content} anchorLink={article.url} date={new Date(article.publishedAt).toLocaleDateString('en-EN')} author={article.author} tagName={article.source.name} />)}
       </div>
     </main>
   );
